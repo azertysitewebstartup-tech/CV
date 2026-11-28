@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bienvenue - Mon CV en Ligne</title>
+  <link rel="stylesheet" href="cv.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+    }
+    .login-card {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    h2 {
+      color: #2c3e50;
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 15px;
+      margin-bottom: 30px;
+      line-height: 1.4;
+    }
+    .input-group {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #444;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #007bff;
+    }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: white;
+      border: none;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-submit:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="login-container">
+    <div class="login-card">
+      <h2 id="mainTitle">Connexion</h2>
+      <p id="mainSubtitle" class="subtitle">Accédez à votre espace CV en ligne</p>
+
+      <form id="dynamicForm">
+        <!-- Contenu injecté dynamiquement selon la visite -->
+      </form>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUserStr = localStorage.getItem('cv_user');
+      const form = document.getElementById('dynamicForm');
+      const title = document.getElementById('mainTitle');
+      const subtitle = document.getElementById('mainSubtitle');
+
+      if (!savedUserStr) {
+        // --- PREMIÈRE VISITE : FORMULAIRE D'INSCRIPTION ---
+        title.innerText = "Créer votre profil";
+        subtitle.innerText = "Renseignez vos informations pour commencer";
+
+        form.innerHTML = `
+          <div class="input-group">
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" placeholder="Votre prénom" required>
+          </div>
+          <div class="input-group">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" placeholder="Votre nom" required>
+          </div>
+          <div class="input-group">
+            <label for="dob">Date de naissance</label>
+            <input type="date" id="dob" required>
+          </div>
+          <div class="input-group">
+            <label for="usage">Usage du site</label>
+            <select id="usage" required>
+              <option value="" disabled selected>Choisissez votre usage</option>
+              <option value="professionnel">Professionnel</option>
+              <option value="personnel">Personnel</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="email">Adresse email</label>
+            <input type="email" id="email" placeholder="exemple@mail.com" required>
+          </div>
+          <div class="input-group">
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-submit" style="margin-top: 10px;">Valider et continuer</button>
+        `;
+
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const userData = {
+            prenom: document.getElementById('prenom').value.trim(),
+            nom: document.getElementById('nom').value.trim(),
+            dob: document.getElementById('dob').value,
+            usage: document.getElementById('usage').value,
+            email: document.getElementById('email').value.trim()
+          };
+          localStorage.setItem('cv_user', JSON.stringify(userData));
+          window.location.href = 'cv2.html';
+        });
+
+      } else {
+        // --- SECONDE VISITE (OU SUIVANTES) : GROS MESSAGE DE BIENVENUE ---
+        const user = JSON.parse(savedUserStr);
+        
+        title.innerText = `Bienvenue, ${user.prenom} ${user.nom} !`;
+        subtitle.innerText = "Heureux de vous revoir. Vous êtes de retour sur votre espace de création de CV.";
+
+        form.innerHTML = `
+          <button type="submit" class="btn-submit">Accéder à mon espace</button>
+        `;
+
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          window.location.href = 'cv2.html';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
